@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>楽天NISA活用度チェッカー</title>
+
+  <!-- OGP -->
+  <meta property="og:title" content="楽天NISA活用度チェッカー">
+  <meta property="og:description" content="3問で診断！あなたの楽天NISA設定は最適ですか？">
+  <meta property="og:url" content="https://umimuk.github.io/nisa-checker/">
+  <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E%3Crect fill='%230066cc' width='1200' height='630'/%3E%3Ctext x='600' y='315' font-size='72' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'%3E楽天NISA活用度チェッカー%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-blue-50 to-white">
+  <div id="app"></div>
+
+  <script>
+    // グローバル状態
+    let answers = [null, null, null];
+    let currentView = 'quiz'; // quiz or result
+
+    // 初期レンダー
+    render();
+
+    function render() {
+      const app = document.getElementById('app');
+      if (currentView === 'quiz') {
+        app.innerHTML = renderQuiz();
+      } else {
+        app.innerHTML = renderResult();
+      }
+      // イベントリスナー再登録
+      attachEventListeners();
+    }
+
+    function renderQuiz() {
+      return `
+        <div class="min-h-screen p-4 sm:p-8">
+          <div class="max-w-2xl mx-auto">
+            <!-- ヘッダー -->
+            <div class="text-center mb-12 mt-8">
+              <h1 class="text-4xl sm:text-5xl font-bold text-blue-600 mb-2">
+                楽天NISA<br class="sm:hidden">活用度チェッカー
+              </h1>
+              <p class="text-lg sm:text-xl text-gray-700 mt-4">
+                3問で診断！あなたの設定は最適ですか？
+              </p>
+            </div>
+
+            <!-- Q1 -->
+            <div class="mb-8 bg-white p-6 sm:p-8 rounded-lg shadow-md">
+              <h2 class="text-xl sm:text-2xl font-semibold mb-6 text-gray-800">
+                Q1: 楽天証券のNISAで「毎月の自動積立」を設定していますか？
+              </h2>
+              <div class="space-y-3">
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q1-option" data-value="1">
+                  <input type="radio" name="q1" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">A. はい、毎月自動で積立している</span>
+                    <span class="text-sm text-green-600 font-bold block">(1点)</span>
+                  </div>
+                </label>
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q1-option" data-value="0">
+                  <input type="radio" name="q1" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">B. 手動でたまに購入している</span>
+                    <span class="text-sm text-gray-500 font-bold block">(0点)</span>
+                  </div>
+                </label>
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q1-option" data-value="0">
+                  <input type="radio" name="q1" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">C. まだ積立設定していない</span>
+                    <span class="text-sm text-gray-500 font-bold block">(0点)</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="mb-8 bg-white p-6 sm:p-8 rounded-lg shadow-md">
+              <h2 class="text-xl sm:text-2xl font-semibold mb-6 text-gray-800">
+                Q2: 楽天カード積立（クレカ積立・ポイント還元あり）を使っていますか？
+              </h2>
+              <div class="space-y-3">
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q2-option" data-value="1">
+                  <input type="radio" name="q2" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">A. 楽天カードで積立している</span>
+                    <span class="text-sm text-green-600 font-bold block">(1点)</span>
+                  </div>
+                </label>
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q2-option" data-value="0">
+                  <input type="radio" name="q2" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">B. カードは持っているが積立に使っていない</span>
+                    <span class="text-sm text-gray-500 font-bold block">(0点)</span>
+                  </div>
+                </label>
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q2-option" data-value="0">
+                  <input type="radio" name="q2" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">C. 知らなかった</span>
+                    <span class="text-sm text-gray-500 font-bold block">(0点)</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="mb-8 bg-white p-6 sm:p-8 rounded-lg shadow-md">
+              <h2 class="text-xl sm:text-2xl font-semibold mb-6 text-gray-800">
+                Q3: 楽天ポイントを投資に回す「ポイント投資」を設定していますか？
+              </h2>
+              <div class="space-y-3">
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q3-option" data-value="1">
+                  <input type="radio" name="q3" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">A. 設定済み</span>
+                    <span class="text-sm text-green-600 font-bold block">(1点)</span>
+                  </div>
+                </label>
+                <label class="flex items-start p-4 border-2 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition q3-option" data-value="0">
+                  <input type="radio" name="q3" class="mt-1 mr-3" style="width: 20px; height: 20px;">
+                  <div>
+                    <span class="font-semibold text-gray-800">B. していない / 知らなかった</span>
+                    <span class="text-sm text-gray-500 font-bold block">(0点)</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- ボタン -->
+            <button id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 text-lg rounded-lg transition shadow-lg mb-6">
+              診断結果を見る
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResult() {
+      const score = calculateScore();
+      const result = getResultMessage(score);
+      const url = window.location.href.split('#')[0]; // Remove any hash
+      const shareText = `楽天NISAの活用度チェックしたら${score}点だった！あなたは何点？ ${url}`;
+      const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+
+      return `
+        <div class="min-h-screen p-4 sm:p-8">
+          <div class="max-w-2xl mx-auto">
+            <!-- 結果カード -->
+            <div class="bg-white p-8 sm:p-12 rounded-lg shadow-lg text-center mb-8 mt-8">
+              <h1 class="text-5xl sm:text-6xl font-bold mb-4">${result.icon}</h1>
+              <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">${result.title}</h2>
+              <p class="text-3xl sm:text-4xl font-bold text-blue-600 mb-6">スコア: ${score}/3</p>
+              <p class="text-lg text-gray-700 leading-relaxed">${result.message}</p>
+            </div>
+
+            <!-- CTA ボタン群 -->
+            <div class="space-y-4 mb-6">
+              <a href="${xShareUrl}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="block w-full bg-black hover:bg-gray-800 text-white font-bold py-4 rounded-lg text-center transition text-lg">
+                𝕏 でシェアする
+              </a>
+
+              <a href="https://prsm-works.github.io/prism/"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="block w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-lg text-center transition text-lg">
+                📘 詳しい設定方法はこちら
+              </a>
+
+              <a href="https://www.rakuten-sec.co.jp/web/nisa/"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="block w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-lg text-center transition text-lg">
+                楽天証券でNISA口座を開設する
+              </a>
+            </div>
+
+            <!-- もう一度診断ボタン -->
+            <button id="reset-btn" class="w-full bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-4 rounded-lg transition text-lg">
+              もう一度診断する
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function calculateScore() {
+      let score = 0;
+      score += answers[0] || 0;
+      score += answers[1] || 0;
+      score += answers[2] || 0;
+      return score;
+    }
+
+    function getResultMessage(score) {
+      const messages = {
+        0: {
+          icon: '🚨',
+          title: '今すぐ設定を！NISAが眠ってます',
+          message: '口座はあるのに活かせていない状態。同じ元本でも設定1つで将来の資産が大きく変わります。'
+        },
+        1: {
+          icon: '⚠️',
+          title: 'もったいない…半分以上ムダになってます',
+          message: 'NISAは口座を持つだけでは不十分。あと2つの設定で年間数万円の差になることも。'
+        },
+        2: {
+          icon: '🔶',
+          title: 'あと一歩！もう1設定で差がつく',
+          message: '惜しい！残り1つの設定変更で受け取れる恩恵がぐっと上がります。どれが未設定か確認してみて。'
+        },
+        3: {
+          icon: '✅',
+          title: '完璧！楽天NISA完全活用中',
+          message: '自動積立・カード積立・ポイント投資の3つを全て活用中。このまま長期で積み上げましょう。'
+        }
+      };
+      return messages[score];
+    }
+
+    function attachEventListeners() {
+      // Q1
+      document.querySelectorAll('.q1-option').forEach(label => {
+        label.addEventListener('click', function() {
+          document.querySelectorAll('.q1-option').forEach(l => {
+            l.classList.remove('border-blue-600', 'bg-blue-50');
+            l.classList.add('border-gray-200');
+          });
+          this.classList.add('border-blue-600', 'bg-blue-50');
+          this.classList.remove('border-gray-200');
+          answers[0] = parseInt(this.dataset.value);
+        });
+      });
+
+      // Q2
+      document.querySelectorAll('.q2-option').forEach(label => {
+        label.addEventListener('click', function() {
+          document.querySelectorAll('.q2-option').forEach(l => {
+            l.classList.remove('border-blue-600', 'bg-blue-50');
+            l.classList.add('border-gray-200');
+          });
+          this.classList.add('border-blue-600', 'bg-blue-50');
+          this.classList.remove('border-gray-200');
+          answers[1] = parseInt(this.dataset.value);
+        });
+      });
+
+      // Q3
+      document.querySelectorAll('.q3-option').forEach(label => {
+        label.addEventListener('click', function() {
+          document.querySelectorAll('.q3-option').forEach(l => {
+            l.classList.remove('border-blue-600', 'bg-blue-50');
+            l.classList.add('border-gray-200');
+          });
+          this.classList.add('border-blue-600', 'bg-blue-50');
+          this.classList.remove('border-gray-200');
+          answers[2] = parseInt(this.dataset.value);
+        });
+      });
+
+      // Submit button
+      const submitBtn = document.getElementById('submit-btn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', submit);
+      }
+
+      // Reset button
+      const resetBtn = document.getElementById('reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', reset);
+      }
+    }
+
+    function submit() {
+      if (answers[0] === null || answers[1] === null || answers[2] === null) {
+        alert('すべての質問に答えてください');
+        return;
+      }
+      currentView = 'result';
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function reset() {
+      answers = [null, null, null];
+      currentView = 'quiz';
+      render();
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>
